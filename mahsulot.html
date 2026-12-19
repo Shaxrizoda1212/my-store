@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mahsulot — MATO</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">MATO</a>
+
+      <nav>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html">Bosh sahifa</a></li>
+          <li><a href="katalog.html" class="active">Katalog</a></li>
+          <li><a href="haqimizda.html">Biz haqimizda</a></li>
+          <li><a href="aloqa.html">Aloqa</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a href="savat.html" class="cart-link">Savat (<span id="cart-count">0</span>)</a>
+        <button class="menu-toggle" id="menu-toggle" type="button">Menyu</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html">Bosh sahifa</a> / <a href="katalog.html">Katalog</a> / <span id="crumb-name">Mahsulot</span>
+        </div>
+
+        <div class="detail-grid" id="product-detail"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 MATO kiyim do'koni. Barcha huquqlar himoyalangan.</p>
+      <div class="footer-links">
+        <a href="katalog.html">Katalog</a>
+        <a href="haqimizda.html">Biz haqimizda</a>
+        <a href="aloqa.html">Aloqa</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+      const product = PRODUCTS.find((p) => p.id === id) || PRODUCTS[0];
+
+      document.title = `${product.name} — MATO`;
+      document.getElementById("crumb-name").textContent = product.name;
+
+      const container = document.getElementById("product-detail");
+      let selectedSize = product.sizes[1] || product.sizes[0];
+
+      container.innerHTML = `
+        <div class="detail-image">
+          <img src="${product.image}" alt="${product.name}">
+        </div>
+        <div class="detail-info">
+          <h1>${product.name}</h1>
+          <p class="detail-price">${formatPrice(product.price)}</p>
+          <p class="detail-desc">${product.description}</p>
+
+          <span class="size-label">O'lchamni tanlang:</span>
+          <div class="size-options" id="size-options">
+            ${product.sizes
+              .map(
+                (size) =>
+                  `<button type="button" class="size-btn ${
+                    size === selectedSize ? "active" : ""
+                  }" data-size="${size}">${size}</button>`
+              )
+              .join("")}
+          </div>
+
+          <button type="button" class="btn" id="add-cart-btn">Savatga qo'shish</button>
+          <p class="status-note" id="cart-note"></p>
+
+          <ul class="detail-specs">
+            <li><strong>Mato:</strong> ${product.fabric}</li>
+            <li><strong>Rang:</strong> ${product.color}</li>
+            <li><strong>Parvarish:</strong> 30°C haroratda yuvish tavsiya etiladi</li>
+          </ul>
+        </div>
+      `;
+
+      const sizeButtons = container.querySelectorAll(".size-btn");
+      sizeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          sizeButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedSize = btn.dataset.size;
+        });
+      });
+
+      const addBtn = document.getElementById("add-cart-btn");
+      const note = document.getElementById("cart-note");
+      addBtn.addEventListener("click", () => {
+        addToCart(product.id, selectedSize);
+        note.textContent = `${product.name} (${selectedSize}) savatga qo'shildi.`;
+      });
+    });
+  </script>
+</body>
+</html>

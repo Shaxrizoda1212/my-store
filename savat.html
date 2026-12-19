@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Savat — MATO</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">MATO</a>
+
+      <nav>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html">Bosh sahifa</a></li>
+          <li><a href="katalog.html">Katalog</a></li>
+          <li><a href="haqimizda.html">Biz haqimizda</a></li>
+          <li><a href="aloqa.html">Aloqa</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a href="savat.html" class="cart-link">Savat (<span id="cart-count">0</span>)</a>
+        <button class="menu-toggle" id="menu-toggle" type="button">Menyu</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1>Savat</h1>
+        <p>Tanlangan kiyimlar ro'yxati va buyurtmani rasmiylashtirish.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" id="cart-container"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 MATO kiyim do'koni. Barcha huquqlar himoyalangan.</p>
+      <div class="footer-links">
+        <a href="katalog.html">Katalog</a>
+        <a href="haqimizda.html">Biz haqimizda</a>
+        <a href="aloqa.html">Aloqa</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const container = document.getElementById("cart-container");
+
+      function renderCart() {
+        const cart = getCart();
+        if (cart.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <p>Savat hozircha bo'sh.</p>
+              <a href="katalog.html" class="btn">Katalogga o'tish</a>
+            </div>
+          `;
+          return;
+        }
+
+        const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+        container.innerHTML = `
+          <div class="cart-layout">
+            <div class="cart-list">
+              ${cart
+                .map(
+                  (item, index) => `
+                <div class="cart-item">
+                  <img src="${item.image}" alt="${item.name}">
+                  <div>
+                    <p class="cart-item-title">${item.name}</p>
+                    <p class="cart-item-meta">O'lcham: ${item.size} · ${formatPrice(item.price)}</p>
+                    <div class="qty-controls">
+                      <button type="button" data-action="dec" data-index="${index}">-</button>
+                      <span>${item.qty}</span>
+                      <button type="button" data-action="inc" data-index="${index}">+</button>
+                    </div>
+                  </div>
+                  <div class="cart-item-actions">
+                    <button type="button" class="remove-btn" data-action="remove" data-index="${index}">O'chirish</button>
+                  </div>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+
+            <div class="card-box">
+              <div class="summary-row">
+                <span>Mahsulotlar</span>
+                <span>${formatPrice(total)}</span>
+              </div>
+              <div class="summary-row">
+                <span>Yetkazib berish</span>
+                <span>Bepul</span>
+              </div>
+              <div class="summary-row summary-total">
+                <span>Jami</span>
+                <span>${formatPrice(total)}</span>
+              </div>
+
+              <form id="order-form" style="margin-top: 20px;">
+                <div class="form-group">
+                  <label for="order-name">Ismingiz</label>
+                  <input type="text" id="order-name" required placeholder="Ism va familiya">
+                </div>
+                <div class="form-group">
+                  <label for="order-phone">Telefon</label>
+                  <input type="tel" id="order-phone" required placeholder="+998 90 ...">
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Buyurtma berish</button>
+              </form>
+            </div>
+          </div>
+        `;
+
+        container.querySelectorAll("button[data-action]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.index);
+            const action = btn.dataset.action;
+            const currentCart = getCart();
+
+            if (action === "inc") {
+              currentCart[idx].qty += 1;
+            } else if (action === "dec") {
+              if (currentCart[idx].qty > 1) {
+                currentCart[idx].qty -= 1;
+              } else {
+                currentCart.splice(idx, 1);
+              }
+            } else if (action === "remove") {
+              currentCart.splice(idx, 1);
+            }
+
+            saveCart(currentCart);
+            renderCart();
+          });
+        });
+
+        const orderForm = document.getElementById("order-form");
+        orderForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          saveCart([]);
+          container.innerHTML = `
+            <div class="empty-state">
+              <p>Buyurtmangiz qabul qilindi! Tez orada operatorimiz bog'lanadi.</p>
+              <a href="index.html" class="btn">Bosh sahifaga qaytish</a>
+            </div>
+          `;
+        });
+      }
+
+      renderCart();
+    });
+  </script>
+</body>
+</html>

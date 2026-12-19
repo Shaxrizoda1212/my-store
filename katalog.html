@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog — MATO</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">MATO</a>
+
+      <nav>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html">Bosh sahifa</a></li>
+          <li><a href="katalog.html" class="active">Katalog</a></li>
+          <li><a href="haqimizda.html">Biz haqimizda</a></li>
+          <li><a href="aloqa.html">Aloqa</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a href="savat.html" class="cart-link">Savat (<span id="cart-count">0</span>)</a>
+        <button class="menu-toggle" id="menu-toggle" type="button">Menyu</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1>Katalog</h1>
+        <p>Mavsumiy va kundalik kiyimlar. Kerakli turni tanlab ko'rishingiz mumkin.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="filter-bar" id="filter-bar">
+          <button class="filter-btn active" data-category="all" type="button">Barchasi</button>
+          <button class="filter-btn" data-category="futbolka" type="button">Futbolka</button>
+          <button class="filter-btn" data-category="koylak" type="button">Ko'ylak</button>
+          <button class="filter-btn" data-category="sviter" type="button">Sviter</button>
+          <button class="filter-btn" data-category="shim" type="button">Shim</button>
+        </div>
+
+        <div class="product-grid" id="catalog-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 MATO kiyim do'koni. Barcha huquqlar himoyalangan.</p>
+      <div class="footer-links">
+        <a href="katalog.html">Katalog</a>
+        <a href="haqimizda.html">Biz haqimizda</a>
+        <a href="aloqa.html">Aloqa</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const grid = document.getElementById("catalog-grid");
+      const buttons = document.querySelectorAll(".filter-btn");
+
+      function renderProducts(category) {
+        grid.innerHTML = "";
+        const filtered =
+          category === "all"
+            ? PRODUCTS
+            : PRODUCTS.filter((item) => item.category === category);
+
+        filtered.forEach((product) => {
+          grid.appendChild(createProductCard(product));
+        });
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          buttons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderProducts(btn.dataset.category);
+        });
+      });
+
+      renderProducts("all");
+    });
+  </script>
+</body>
+</html>
